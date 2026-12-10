@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jeton FCM de test</title>
+</head>
+<body>
+  <h1>Jeton FCM de test</h1>
+  <button id="bouton">Obtenir mon jeton</button>
+  <p>Votre jeton :</p>
+  <textarea id="jeton" rows="8" cols="80"></textarea>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getMessaging, getToken, onMessage } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+
+    const app = initializeApp({
+        apiKey: "AIzaSyDl2b_v9GoQDaxcXD-r6OXGaJvjerst9Zo",      
+        authDomain: "santeplus-tp-e0f8e.firebaseapp.com",        projectId: "santeplus-tp-e0f8e",      
+        storageBucket: "santeplus-tp-e0f8e.firebasestorage.app",      messagingSenderId: 'XXXX',
+        appId: "1:445535549486:web:afdcd014dde7ebc53f87bf"
+    });
+    const messaging = getMessaging(app);
+
+    document.getElementById('bouton').addEventListener('click', async () => {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        alert('Autorisez les notifications pour ce site.');
+        return;
+      }
+      const sw = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+      const jeton = await getToken(messaging, {
+        vapidKey: 'BJPeXDulY0TRZ5z9Xd5VdMJVeMUZOQIGrioaouesJ2N__IGKbyg8IaPf6fdts3ggVdM-Lk3NQ3ZnmA7U2R7ZVWw',
+        serviceWorkerRegistration: sw
+      });
+      document.getElementById('jeton').value = jeton;
+    });
+
+    onMessage(messaging, (message) => {
+      alert(message.notification.title + ' : ' + message.notification.body);
+    });
+  </script>
+</body>
+</html>
